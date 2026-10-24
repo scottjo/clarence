@@ -27,6 +27,7 @@ class League extends Model
         'is_active',
         'sort_order',
         'message',
+        'embed_code',
     ];
 
     /** @return array<string, mixed> */

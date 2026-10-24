@@ -35,6 +35,11 @@ class LeagueForm
                         TextInput::make('sort_order')
                             ->numeric()
                             ->default(0),
+                        Textarea::make('embed_code')
+                            ->label('Embed code')
+                            ->helperText('Paste the HTML embed code from your league provider. This replaces the saved standings on the website. Clear it to show saved standings again. Only use code from a trusted provider.')
+                            ->rows(8)
+                            ->columnSpanFull(),
                         Textarea::make('message')
                             ->helperText('This message will appear below the league table on the public website.')
                             ->rows(3)

@@ -207,6 +207,87 @@ class LeagueTableTest extends TestCase
         $response->assertSee('Standings last updated: 28th Apr 2026 @ 10:00');
     }
 
+    public function test_embed_replaces_standings_and_can_be_cleared(): void
+    {
+        $embedCode = '<iframe src="https://example.com/standings" title="External standings"></iframe><script src="https://example.com/widget.js"></script>';
+        $league = League::factory()->create([
+            'is_active' => true,
+            'embed_code' => $embedCode,
+            'message' => 'External league message',
+        ]);
+        foreach (['2024', '2023'] as $season) {
+            $league->standings()->create([
+                'team_name' => 'Saved team',
+                'season' => $season,
+                'points' => 2,
+            ]);
+        }
+
+        $this->get(route('league-tables.show', ['league' => $league->slug, 'season' => '2023']))
+            ->assertOk()
+            ->assertSee('srcdoc="'.e($embedCode).'"', false)
+            ->assertSee('sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"', false)
+            ->assertSee('External league message')
+            ->assertDontSee($embedCode, false)
+            ->assertDontSee('Saved team')
+            ->assertDontSee('Season:')
+            ->assertDontSee('Legend:')
+            ->assertDontSee('Standings last updated:');
+
+        $this->get(route('league-tables.index'))
+            ->assertOk()
+            ->assertSee($league->name)
+            ->assertDontSee('2 seasons available');
+
+        $league->update(['embed_code' => null]);
+
+        $this->get(route('league-tables.show', $league->slug))
+            ->assertOk()
+            ->assertSee('Saved team')
+            ->assertSee('Season:')
+            ->assertDontSee('srcdoc=', false);
+    }
+
+    public function test_embed_without_standings_is_displayed_and_inactive_leagues_remain_hidden(): void
+    {
+        $league = League::factory()->create([
+            'is_active' => true,
+            'embed_code' => '<div>External table</div>',
+        ]);
+
+        $this->get(route('league-tables.show', $league->slug))
+            ->assertOk()
+            ->assertSee(e($league->embed_code), false)
+            ->assertDontSee('No standings have been uploaded');
+
+        $league->update(['is_active' => false]);
+
+        $this->get(route('league-tables.show', $league->slug))->assertNotFound();
+    }
+
+    public function test_admin_can_save_and_clear_embed_code(): void
+    {
+        $user = User::factory()->create(['is_admin' => true]);
+        $league = League::factory()->create();
+        $embedCode = '<iframe src="https://example.com/standings"></iframe>';
+
+        Livewire::actingAs($user)
+            ->test(EditLeague::class, ['record' => $league->getRouteKey()])
+            ->fillForm(['embed_code' => $embedCode])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($embedCode, $league->fresh()->embed_code);
+
+        Livewire::actingAs($user)
+            ->test(EditLeague::class, ['record' => $league->getRouteKey()])
+            ->fillForm(['embed_code' => ''])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(blank($league->fresh()->embed_code));
+    }
+
     public function test_can_import_standings_in_filament(): void
     {
         $user = User::factory()->create(['is_admin' => true]);

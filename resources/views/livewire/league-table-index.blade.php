@@ -13,8 +13,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($leagues as $league)
                     @php
-                        $latestSeason = $league->standings->first()?->season;
-                        $seasonCount = $league->standings->unique('season')->count();
+                        $latestSeason = filled($league->embed_code) ? null : $league->standings->first()?->season;
+                        $seasonCount = filled($league->embed_code) ? 0 : $league->standings->unique('season')->count();
                     @endphp
                     <a href="{{ route('league-tables.show', $league->slug) }}" class="block p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow group">
                         <div class="flex justify-between items-start mb-4">

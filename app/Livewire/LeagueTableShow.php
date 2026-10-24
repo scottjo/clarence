@@ -20,11 +20,21 @@ class LeagueTableShow extends Component
         }
 
         $this->league = $league;
-        $this->season = $season ?? $league->standings()->max('season');
+        $this->season = filled($league->embed_code) ? null : $season ?? $league->standings()->max('season');
     }
 
     public function render(): View
     {
+        if (filled($this->league->embed_code)) {
+            return view('livewire.league-table-show', [
+                'standings' => collect(),
+                'allSeasons' => collect(),
+                'lastUpdated' => null,
+            ])->layout('layouts.app', [
+                'title' => $this->league->name.' - League Table',
+            ]);
+        }
+
         $standingsQuery = $this->league->standings()
             ->where('season', $this->season);
 

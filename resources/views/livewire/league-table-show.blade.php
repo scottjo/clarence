@@ -52,6 +52,15 @@
         </div>
 
         <div class="bg-white dark:bg-gray-800 shadow rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            @if(filled($league->embed_code))
+                <iframe
+                    title="{{ $league->name }} league table"
+                    srcdoc="{{ $league->embed_code }}"
+                    sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                    class="block w-full border-0 bg-white"
+                    height="800"
+                ></iframe>
+            @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead class="bg-gray-50 dark:bg-gray-900/50">
@@ -124,10 +133,13 @@
                     </tbody>
                 </table>
             </div>
+            @endif
             <div class="px-4 py-3 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700 text-center">
+                @if(blank($league->embed_code))
                 <p class="text-xs text-gray-500 dark:text-gray-400 italic">
                     <span class="font-bold">Legend:</span> P: Played, W: Won, D: Drawn, L: Lost, <span class="hidden md:inline">RW: Rinks Won, RD: Rinks Drawn, RL: Rinks Lost, F: For, A: Against, Diff: Shot Difference, </span>Pts: Points
                 </p>
+                @endif
                 @if($league->message)
                     <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-300">
                         {!! nl2br(e($league->message)) !!}
