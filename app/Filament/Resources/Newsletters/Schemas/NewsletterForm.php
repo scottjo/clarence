@@ -26,9 +26,15 @@ class NewsletterForm
                 DatePicker::make('issue_date')
                     ->required(),
                 SpatieMediaLibraryFileUpload::make('newsletter_pdf')
-                    ->label('Document PDF')
+                    ->label('Document (PDF or DOCX)')
                     ->collection('newsletter_pdf')
-                    ->acceptedFileTypes(['application/pdf'])
+                    ->acceptedFileTypes([
+                        'application/pdf',
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    ])
+                    ->mimeTypeMap([
+                        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    ])
                     ->required()
                     ->preserveFilenames(),
                 Toggle::make('is_active')

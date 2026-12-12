@@ -192,7 +192,7 @@
                                            target="_blank"
                                            @click="markAsSeen('newsletter', {{ $newsletter->id }})"
                                            class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition"
-                                           title="Download PDF">
+                                           title="Download document">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                         </a>
                                     @endif
@@ -243,7 +243,7 @@
                                            target="_blank"
                                            @click="markAsSeen('minutes', {{ $minutes->id }})"
                                            class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition"
-                                           title="Download PDF">
+                                           title="Download document">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                         </a>
                                     @endif
